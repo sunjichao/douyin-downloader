@@ -3,7 +3,7 @@
 ================================================================
 用途：换一个大模型 / 换一个 AI 助手接手时，读这一份 + 同目录的
       douyin-downloader.skill，5 分钟内恢复全部上下文。
-项目路径：/Users/Sam/Desktop/抖音下载
+项目路径：/Users/Sam/code/douyin-video-downloader
 GitHub 私有仓库：https://github.com/sunjichao/douyin-downloader（main 分支）
 整理时间：2026-12-28
 
@@ -59,7 +59,7 @@ MS4wLjABAAAAbDI_4eSNqMmPw4hnqd2A9Pyd_CkFJVF8wIMw4hCu2bHuuxjBvaoG7pZMbWdoQey_
 ----------------------------------------------------------------
 四、最终目录结构（看门狗：不要再改回去）
 ----------------------------------------------------------------
-抖音下载/
+douyin-video-downloader/
 ├── getids.py              # 取 ID
 ├── getvideos.py           # 下载
 ├── README.md              # 使用说明（面向人）

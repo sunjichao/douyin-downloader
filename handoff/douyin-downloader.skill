@@ -1,6 +1,6 @@
 ---
 name: douyin-downloader
-description: 操作 /Users/Sam/Desktop/抖音下载 项目。用于：抖音批量下载、用 getids.py 按合集/用户主页/sec_uid/抖音号取全部视频 ID（输出 output/ids/*.txt）、用 getvideos.py 按 ID 批量下载 mp4、修改这两个脚本或调整 output/ 目录结构、排查下载/风控问题。用户提到抖音下载、douyin-downloader、getids、getvideos、抖音号、合集、用户主页 ID 时触发。
+description: 操作 /Users/Sam/code/douyin-video-downloader 项目。用于：抖音批量下载、用 getids.py 按合集/用户主页/sec_uid/抖音号取全部视频 ID（输出 output/ids/*.txt）、用 getvideos.py 按 ID 批量下载 mp4、修改这两个脚本或调整 output/ 目录结构、排查下载/风控问题。用户提到抖音下载、douyin-downloader、getids、getvideos、抖音号、合集、用户主页 ID 时触发。
 ---
 
 # 抖音批量下载工具（douyin-downloader）
@@ -9,7 +9,7 @@ description: 操作 /Users/Sam/Desktop/抖音下载 项目。用于：抖音批�
 
 ## 位置与结构
 
-- 项目根：`/Users/Sam/Desktop/抖音下载`（下文命令都在根目录执行）
+- 项目根：`/Users/Sam/code/douyin-video-downloader`（下文命令都在根目录执行）
 - GitHub：`https://github.com/sunjichao/douyin-downloader`（private，main）
 - 结构：
   ```

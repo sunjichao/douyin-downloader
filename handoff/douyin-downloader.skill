@@ -1,0 +1,85 @@
+---
+name: douyin-downloader
+description: 操作 /Users/Sam/Desktop/抖音下载 项目。用于：抖音批量下载、用 getids.py 按合集/用户主页/sec_uid/抖音号取全部视频 ID（输出 output/ids/*.txt）、用 getvideos.py 按 ID 批量下载 mp4、修改这两个脚本或调整 output/ 目录结构、排查下载/风控问题。用户提到抖音下载、douyin-downloader、getids、getvideos、抖音号、合集、用户主页 ID 时触发。
+---
+
+# 抖音批量下载工具（douyin-downloader）
+
+个人自用项目。两个 Python 脚本共用一个 Chrome 登录态。先读同目录 `需求.txt` 了解原始需求与历史。
+
+## 位置与结构
+
+- 项目根：`/Users/Sam/Desktop/抖音下载`（下文命令都在根目录执行）
+- GitHub：`https://github.com/sunjichao/douyin-downloader`（private，main）
+- 结构：
+  ```
+  getids.py / getvideos.py / README.md / .gitignore / handoff/
+  output/                 # 全部产物，git 忽略，绝不提交
+  ├── videos/             # *.mp4
+  ├── ids/                # *.txt（一行空格分隔的 ID）
+  └── download_history.json
+  ```
+- 所有路径都以 `ROOT = Path(__file__).resolve().parent` 为基准，**不要写死绝对路径**。
+- 关键常量不要改错：`getids.IDS_DIR = ROOT/"output"/"ids"`；
+  `getvideos.DATA_DIR = ROOT/"output"`；`getvideos.DEFAULT_OUT = DATA_DIR/"videos"`；
+  manifest 固定 `DATA_DIR/"download_history.json"`（不是 `out_dir.parent`）。
+
+## 环境（macOS 12.7.6）
+
+- 用 `/usr/local/bin/python3.12`（已装 playwright/requests）；系统 `python3` 是 3.13，没装 playwright。
+- 浏览器必须用系统 Chrome：`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`
+  （Playwright 自带 chromium 在 macOS 12 装不了；脚本已自动探测，`DY_CHROME` 可覆盖）。
+- 登录态：`~/.dy_downloader/chrome-profile`（两脚本共用；**不能同时跑**）。
+- 首次/失效：`/usr/local/bin/python3.12 getvideos.py --login`。
+- push：`GIT_TERMINAL_PROMPT=0 git -c credential.helper='!gh auth git-credential' push origin main`。
+
+## 常用命令
+
+### getids.py —— 取 ID
+```bash
+P=/usr/local/bin/python3.12
+$P getids.py 7640686118442125375              # 合集 ID -> output/ids/7640686118442125375.txt
+$P getids.py 49226450213 --headless           # 抖音号 -> 先解析 sec_uid 再抓 -> output/ids/49226450213.txt
+$P getids.py MS4wLjABAAAA... --headless       # sec_uid
+$P getids.py "https://www.douyin.com/user/MS4wLjABAAAA..." --headless
+```
+自动识别：19 位纯数字=合集；`MS4w` 开头或含 `/user/`=用户；其他=抖音号。
+参数：`--type auto|mix|user`、`--total N`（合集总集数）、`--out PATH`、`--limit N`、`--headless`。
+默认会弹浏览器并等待回车；自动化/无人值守加 `--headless`。
+接口：合集走 mix 接口；用户走 `/aweme/v1/web/aweme/post/` 按 `max_cursor` 翻页到 `has_more=0`；
+抖音号解析走 `https://www.iesdouyin.com/web/api/v2/user/info/?unique_id=<抖音号>`（移动端 UA）。
+
+### getvideos.py —— 下载
+```bash
+$P getvideos.py 7674323699599822114                     # 单个或多个 ID/链接
+$P getvideos.py --from-file output/ids/49226450213.txt  # 清单文件（换行/空格分隔，# 为注释）
+$P getvideos.py --retry-failed                          # 重跑 manifest 里失败的
+$P getvideos.py --retry-unnamed                         # 重跑没标题、按 ID 命名的
+$P getvideos.py <ID> --headful                          # 弹窗排查风控
+$P getvideos.py <ID> --force                            # 强制重下
+```
+输出文件名：`标题 - 作者 - 日期.mp4`；没拿到标题就存 `<ID>.mp4`，**不猜名字**。
+下载到 `output/videos/`（`-o` 可改），断点在 `output/download_history.json`。
+manifest 条目：`{id: {status:"ok"|"fail", kind:"video"|"photo", file, title, author, date, mb, named}}`。
+代理环境变量连不上时脚本会自动改直连。
+
+## 改动前检查清单（每次改完跑一遍）
+
+1. `$P -m py_compile getids.py getvideos.py && rm -rf __pycache__`
+2. import 验证常量：
+   `IDS_DIR == ROOT/"output"/"ids"`、`DEFAULT_OUT == DATA_DIR/"videos"`、
+   `DATA_DIR/"download_history.json"` 存在。
+3. getids 回归（**先备份 output/ids/49226450213.txt，测完还原**）：
+   `$P getids.py 49226450213 --headless --limit 2` -> 写入 `output/ids/49226450213.txt`（文件应只有 2 个 ID，之后恢复成 165 个）。
+4. getvideos 跳过回归：`$P getvideos.py 7594842595822521627` -> 应打印「已存在，跳过」。
+5. `README.md`、`handoff/需求.txt`、帮助文本里的路径同步；`git status` 干净；`git ls-tree -r --name-only origin/main` 核对。
+6. 提交后强推：`git add -A && git commit`，用上面的 gh credential 方式 push。
+
+## 经验与雷区
+
+- 新增功能后若改了目录名/文件名，**脚本常量 + README + .gitignore + handoff 文档四处同步**。
+- 不要移动/删除 `output/` 里的真实数据除非用户明确要求；测试改动前备份。
+- 浏览器自动化的响应监听要在 `page.goto` **之前**挂上，否则漏掉首个接口。
+- `--headless` 用登录态直接跑最省事；被风控再 `--headful` 或 `--login`。
+- 验证采集数：抖音号 49226450213 作品数 165（主页显示一致）。
+- 用户偏好：中文回复、简洁直接、有明确立场；改文件前不要跨目录误删（output/ 外的东西先问）。
